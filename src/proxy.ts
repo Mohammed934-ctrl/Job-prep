@@ -25,6 +25,11 @@ const aj = arcjet({
 });
 
 export default clerkMiddleware(async (auth, req) => {
+  // The webhook handler verifies Clerk's signature.
+  if (req.method === "POST" && req.nextUrl.pathname === "/api/webhooks/clerk") {
+    return;
+  }
+
   const ajResult = await aj.protect(req);
 
   if (ajResult.isDenied()) {
