@@ -46,7 +46,7 @@ async function getInterviewCount(userId: string) {
     .from(InterviewTable)
     .innerJoin(jobInfoTable, eq(InterviewTable.jobinfoid, jobInfoTable.id))
     .where(
-      and(eq(jobInfoTable.userId, userId), isNotNull(InterviewTable.humechat)),
+      and(eq(jobInfoTable.userId, userId), isNotNull(InterviewTable.transcript)),
     );
 
   return c;

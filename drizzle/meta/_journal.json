@@ -8,6 +8,13 @@
       "when": 1773340878051,
       "tag": "0000_quiet_satana",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798613277980,
+      "tag": "0001_gemini_interview_transcript",
+      "breakpoints": true
     }
   ]
 }

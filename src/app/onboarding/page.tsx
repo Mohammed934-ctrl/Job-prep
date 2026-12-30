@@ -10,7 +10,7 @@ export default async function OnboardingPage() {
   return (
     <div className="flex justify-center items-center flex-col h-screen gap-4">
       <h1 className="text-4xl">Creating your account...</h1>
-       <OnboardingClientpage userId={userId}/>
+       <OnboardingClientpage />
     </div>
   );
 }

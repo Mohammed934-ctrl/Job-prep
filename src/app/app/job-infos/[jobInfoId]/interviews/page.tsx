@@ -6,7 +6,7 @@ import { JobInfoBacklink } from "@/features/jobInfos/components/jobinfoBacklink"
 import { getjobInfoIdtag } from "@/features/jobInfos/dbcache";
 import { getcurrentUser } from "@/lib/getCurrentUser";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
-import { ArrowRightIcon, AwardIcon, Loader2Icon, PlusIcon } from "lucide-react";
+import { ArrowRightIcon, Loader2Icon, PlusIcon } from "lucide-react";
 import { cacheTag } from "next/cache";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -103,8 +103,8 @@ async function getInterview(jobInfoId: string, userId: string) {
   const data = await db.query.InterviewTable.findMany({
     where: and(
       eq(InterviewTable.jobinfoid, jobInfoId),
-      isNotNull(InterviewTable.humechat),
-  ),
+      isNotNull(InterviewTable.transcript),
+    ),
     with: { jobInfo: { columns: { userId: true } } },
     orderBy: desc(InterviewTable.updatedAt),
   });

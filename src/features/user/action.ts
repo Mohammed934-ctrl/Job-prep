@@ -1,15 +1,8 @@
 "use server";
 
-import { cacheTag } from "next/cache";
-import { getUserbyIdtag } from "./dbcache";
-import { db } from "@/drizzle/db";
-import { eq } from "drizzle-orm";
-import { UserTable } from "@/drizzle/schema";
+import { getcurrentUser } from "@/lib/getCurrentUser";
 
-export async function getUser(id: string) {
-  "use cache";
-  cacheTag(getUserbyIdtag(id));
-  return await db.query.UserTable.findFirst({
-    where: eq(UserTable.id, id),
-  });
+export async function hasCurrentProfile() {
+  const { user } = await getcurrentUser({ allData: true });
+  return user != null;
 }

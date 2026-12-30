@@ -5,6 +5,7 @@ import { ClerkProvider } from "@/services/clerk/components/clerkprovider";
 import { ThemeProvider } from "next-themes";
 import { Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { Loader2Icon } from "lucide-react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,7 +32,14 @@ export default function RootLayout({
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
           >
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#121114] text-[#cfcfcf]">
+                <Loader2Icon className="size-10 animate-spin" />
+                <p className="text-sm">Loading...</p>
+              </div>
+            }
+          >
           <ClerkProvider>
           <ThemeProvider
             attribute="class"

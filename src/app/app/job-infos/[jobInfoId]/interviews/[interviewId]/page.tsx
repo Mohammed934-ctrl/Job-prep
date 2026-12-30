@@ -17,9 +17,7 @@ import { getInterviewIdTag } from "@/features/interviews/dbCache";
 import { getjobInfoIdtag } from "@/features/jobInfos/dbcache";
 import { formatDateTime } from "@/lib/formatters";
 import { getcurrentUser } from "@/lib/getCurrentUser";
-import { ConversationMessages } from "@/services/hume/components/ConversationMessages";
-import { fetchChatMessages } from "@/services/hume/lib/api";
-import { CondenseChatMessages } from "@/services/hume/lib/CondenseChatMessages";
+import { ConversationMessages } from "@/features/interviews/components/ConversationMessages";
 import { eq } from "drizzle-orm";
 import { Loader2Icon } from "lucide-react";
 import { cacheTag } from "next/cache";
@@ -72,7 +70,7 @@ export default async function InterviewPage({
             item={interview}
             fallback={<SkeletonButton className="w-32" />}
             result={(i) =>
-              i.feedback == null ? (
+              i.feedback == null && !i.transcript?.some(turn => turn.speaker === "candidate") ? null : i.feedback == null ? (
                 <ActionButton
                   action={GenerateInterviewFeedback.bind(null, i.id)}
                 >
@@ -108,16 +106,15 @@ export default async function InterviewPage({
 async function Messages({
   interview,
 }: {
-  interview: Promise<{ humechat: string | null }>;
+  interview: Promise<Pick<typeof InterviewTable.$inferSelect, "transcript">>;
 }) {
   const { user, redirectToSignIn } = await getcurrentUser({ allData: true });
   if (user == null) return redirectToSignIn();
-  const { humechat } = await interview;
-  if (humechat == null) return notFound();
-
-  const CondensedMessages = await CondenseChatMessages(
-    await fetchChatMessages(humechat),
-  );
+  const { transcript } = await interview;
+  const CondensedMessages = transcript
+    ? transcript.map(turn => ({ isUser: turn.speaker === "candidate", content: [turn.text] }))
+    : [];
+  if (!CondensedMessages.length) return <p>No transcript is available for this interview.</p>;
 
   return (
     <ConversationMessages

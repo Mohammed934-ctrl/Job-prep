@@ -12,6 +12,6 @@ export function getUserbyIdtag(Id:string){
 
 
 export function revalidateUsercache(id:string) {
-    revalidateTag(getUserbyIdtag(id),"max");
-     revalidateTag(getUserGlobaltag(),"max")
+    revalidateTag(getUserbyIdtag(id), { expire: 0 });
+     revalidateTag(getUserGlobaltag(), { expire: 0 })
 }

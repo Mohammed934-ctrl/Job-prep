@@ -21,33 +21,31 @@ export function ConversationMessages({
           <div
             key={index}
             className={cn(
-              "flex items-center rounded max-w-3/4  border  pl-4 pr-6 py-4 ",
-              message.isUser ? "self-end" : "self-start",
+              "flex items-start gap-3 rounded-lg max-w-3/4 border px-4 py-3",
+              message.isUser ? "self-end bg-muted/40" : "self-start bg-card",
             )}
           >
             {message.isUser ? (
-              <UserAvatar user={user} className="size-6 shrink-0" />
+              <UserAvatar user={user} className="size-6 shrink-0 mt-0.5" />
             ) : (
-              <div className="relative">
+              <div className="relative shrink-0 mt-0.5">
                 <div
                   className={cn(
-                    "absolute inset-0 border-muted  rounded-full border-4",
+                    "absolute inset-0 border-muted rounded-full border-4",
                     shouldAnimate ? "animate-ping" : "hidden",
                   )}
                 />
                 <BrainCircuitIcon
-                  className="size-6 shrink-0 relative"
+                  className="size-6 shrink-0 relative text-primary"
                   style={shouldAnimate ? { scale: maxfft / 8 + 1 } : undefined}
                 />
               </div>
             )}
 
-            <div className="flex flex-col gap-1 ">
-              <div className="flex flex-col gap-1">
-                {message.content.map((text, i) => (
-                  <span key={i}>{text}</span>
-                ))}
-              </div>
+            <div className="flex flex-col gap-1 text-sm leading-relaxed min-w-0 break-words">
+              {message.content.map((text, i) => (
+                <span key={i}>{text}</span>
+              ))}
             </div>
           </div>
         );

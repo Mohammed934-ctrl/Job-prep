@@ -1,5 +1,4 @@
-
-import { DeleteUser, UpserUser } from "@/features/user/db"
+import { deleteUser, upsertUser } from "@/features/user/db"
 import { verifyWebhook } from "@clerk/nextjs/webhooks"
 import { NextRequest } from "next/server"
 
@@ -18,7 +17,7 @@ export async function POST(request: NextRequest) {
           return new Response("No primary email found", { status: 400 })
         }
 
-        await UpserUser({
+        await upsertUser({
           id: clerkData.id,
           email,
           name: `${clerkData.first_name} ${clerkData.last_name}`,
@@ -33,7 +32,7 @@ export async function POST(request: NextRequest) {
           return new Response("No user ID found", { status: 400 })
         }
 
-        await DeleteUser(event.data.id)
+        await deleteUser(event.data.id)
         break
     }
   } catch {

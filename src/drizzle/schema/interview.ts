@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar } from "drizzle-orm/pg-core";
+import { jsonb, pgTable, uuid, varchar } from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "../schemaHelper";
 import { jobInfoTable } from "./jobInfo";
 import { relations } from "drizzle-orm";
@@ -9,7 +9,7 @@ export const InterviewTable = pgTable("interviews", {
     .references(() => jobInfoTable.id, { onDelete: "cascade" })
     .notNull(),
   duration: varchar().notNull(),
-  humechat: varchar(),
+  transcript: jsonb().$type<{ speaker: "candidate" | "interviewer"; text: string }[]>(),
   feedback: varchar(),
   createdAt,
   updatedAt,

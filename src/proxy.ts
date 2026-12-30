@@ -33,7 +33,10 @@ export default clerkMiddleware(async (auth, req) => {
   const ajResult = await aj.protect(req);
 
   if (ajResult.isDenied()) {
-    return new Response(null, { status: 403 });
+    return new Response(
+      "Request temporarily blocked. Please refresh in a moment.",
+      { status: 403 },
+    );
   }
 
   if (!isPublicRoute(req)) {

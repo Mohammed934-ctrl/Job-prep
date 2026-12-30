@@ -6,13 +6,12 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-336791?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Clerk](https://img.shields.io/badge/Clerk-6C47FF?style=for-the-badge&logo=clerk&logoColor=white)
 ![Google Gemini](https://img.shields.io/badge/Google_Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)
-![Hume AI](https://img.shields.io/badge/Hume_AI-FF6B6B?style=for-the-badge&logo=ai&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 ![Drizzle](https://img.shields.io/badge/Drizzle_ORM-C5F74F?style=for-the-badge&logo=drizzle&logoColor=black)
 ![Arcjet](https://img.shields.io/badge/Arcjet-FF4500?style=for-the-badge&logo=security&logoColor=white)
 
-**HireMind** is a premium, full-stack AI job preparation platform built to help candidates land their dream jobs faster. It combines real-time AI voice interviews powered by Hume AI, intelligent resume analysis, technical question practice, and plan-based access control — all within a polished Next.js 16 application.
+**HireMind** is a premium, full-stack AI job preparation platform built to help candidates land their dream jobs faster. It combines real-time AI voice interviews powered by the Google Gemini Live API, intelligent resume analysis, technical question practice, and plan-based access control — all within a polished Next.js 16 application.
 
 ---
 
@@ -27,7 +26,7 @@
 ## ✨ Features
 
 ### 🎙️ AI Voice Interview Practice
-Conduct realistic, voice-based mock interviews powered by **Hume AI**. The AI interviewer adapts to your responses in real time, simulating behavioral, technical, and role-specific interview scenarios. After the session, **Google Gemini** analyzes the conversation and generates a detailed, personalized feedback report covering communication style, answer quality, and areas to improve.
+Conduct realistic, voice-based mock interviews powered by the **Google Gemini Live API** (`gemini-live-1`). The AI interviewer adapts to your responses in real time, simulating behavioral, technical, and role-specific interview scenarios. After the session, **Google Gemini** analyzes the saved transcript and generates a detailed, personalized feedback report covering communication style, answer quality, and areas to improve.
 
 ### 📄 Smart Resume Analysis
 Upload your resume (PDF or Word) and paste a job description to get an instant AI-powered analysis. HireMind scores your resume for ATS compatibility, keyword match rate, and impact statement quality — and returns targeted suggestions to maximize your callback rate.
@@ -53,7 +52,7 @@ API actions are protected by **Arcjet** using a token bucket strategy (12 capaci
 | **Framework** | Next.js 16 (App Router), React 19, TypeScript |
 | **Styling** | Tailwind CSS v4, shadcn/ui, Radix UI, `tw-animate-css` |
 | **Authentication** | Clerk (`@clerk/nextjs`, `@clerk/themes`) |
-| **AI – Voice Interviews** | Hume AI (`@humeai/voice-react`, `hume`) |
+| **AI – Voice Interviews** | Google Gemini Live API (`@google/genai`, `gemini-live-1`) |
 | **AI – Feedback & Questions** | Google Gemini (`@ai-sdk/google`), Vercel AI SDK (`ai`) |
 | **Database** | PostgreSQL + Drizzle ORM (`drizzle-orm`, `pg`) |
 | **Rate Limiting** | Arcjet (`@arcjet/next`) |
@@ -72,7 +71,7 @@ API actions are protected by **Arcjet** using a token bucket strategy (12 capaci
 │                                                      │
 │  ┌──────────────┐   ┌──────────────────────────┐    │
 │  │  Server      │   │  Client Components        │    │
-│  │  Components  │   │  (Hume Voice, Forms)      │    │
+│  │  Components  │   │  (Gemini Live, Forms)     │    │
 │  └──────┬───────┘   └──────────┬───────────────┘    │
 │         │                      │                     │
 │  ┌──────▼──────────────────────▼───────────────┐    │
@@ -82,12 +81,12 @@ API actions are protected by **Arcjet** using a token bucket strategy (12 capaci
 │  └──────────────────────┬──────────────────────┘    │
 └─────────────────────────┼──────────────────────────┘
                           │
-          ┌───────────────┼────────────────┐
-          ▼               ▼                ▼
-   ┌─────────────┐ ┌─────────────┐ ┌──────────────┐
-   │ PostgreSQL  │ │  Google     │ │   Hume AI    │
-   │ (Drizzle)  │ │  Gemini API │ │  Voice API   │
-   └─────────────┘ └─────────────┘ └──────────────┘
+          ┌────────────────────┴───────────────┐
+          ▼                                    ▼
+   ┌─────────────┐                      ┌──────────────┐
+   │ PostgreSQL  │                      │   Google     │
+   │ (Drizzle)  │                      │  Gemini API  │
+   └─────────────┘                      └──────────────┘
           │
    ┌──────▼──────┐
    │   Arcjet    │  (Rate Limiting + Security)
@@ -120,7 +119,7 @@ API actions are protected by **Arcjet** using a token bucket strategy (12 capaci
 | `id` | UUID | Primary key |
 | `jobinfoid` | UUID | FK → `job_info.id` (cascade delete) |
 | `duration` | varchar | Interview duration (`HH:MM:SS`) |
-| `humechat` | varchar | Hume chat session ID for transcript retrieval |
+| `transcript` | jsonb | Saved interview conversation turns (`candidate` / `interviewer`) |
 | `feedback` | varchar | AI-generated feedback (stored post-session) |
 | `createdAt` | timestamp | Auto-managed |
 | `updatedAt` | timestamp | Auto-managed |
@@ -148,10 +147,7 @@ NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/onboarding
 
 # ── Google Gemini AI ────────────────────────────────────────
 GOOGLE_GENERATIVE_AI_API_KEY=your_google_ai_key
-
-# ── Hume AI (Voice Interviews) ──────────────────────────────
-HUME_API_KEY=your_hume_api_key
-HUME_SECRET_KEY=your_hume_secret_key
+GEMINI_LIVE_API_KEY=your_gemini_live_api_key
 
 # ── Arcjet (Rate Limiting) ──────────────────────────────────
 ARCJET_KEY=ajkey_...
@@ -252,8 +248,7 @@ src/
 │
 ├── services/                     # Third-party service integrations
 │   ├── ai/                       # Google Gemini wrappers (feedback, questions)
-│   ├── clerk/                    # Clerk Pricing Table component
-│   └── hume/                     # Hume AI voice session helpers
+│   └── clerk/                    # Clerk Pricing Table component
 │
 ├── components/ui/                # Reusable shadcn/ui components
 ├── lib/                          # Shared utilities (getCurrentUser, error toasts)
@@ -274,7 +269,7 @@ src/
 ## 🙌 Acknowledgements
 
 - [Clerk Documentation](https://clerk.com/docs) — Authentication, SSO, and subscription plan management.
-- [Hume AI](https://dev.hume.ai/) — Empathic voice AI powering the live interview simulations.
+- [Google Gemini Live API](https://ai.google.dev/gemini-api/docs/live) — Real-time voice AI powering the live interview simulations.
 - [Google Gemini (Vercel AI SDK)](https://sdk.vercel.ai/providers/ai-sdk-providers/google-generative-ai) — AI feedback generation and dynamic question creation.
 - [Drizzle ORM](https://orm.drizzle.team/) — Type-safe, lightweight PostgreSQL ORM with a great developer experience.
 - [Arcjet](https://arcjet.com/) — Bot protection and API rate limiting built for Next.js.
